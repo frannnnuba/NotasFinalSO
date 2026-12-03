@@ -1,0 +1,4 @@
+SO: software que corre en nivel 0 que hace de intermediario entre el hardware y los programas de usuario.
+Elementos que componen un S.O: 
+kernel: se encarga de las tareas fundamentales y se compone de diversos subsistemas.
+Drivers:programas que son parte del sistema operativo y manejan los detalles de bajo nivel relacionados con la operación de los distintos dispositivos.
