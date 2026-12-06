@@ -1,0 +1,24 @@
+InternProcess Comunication: comunicar proccesos ya sea en misma maquina o remotos.
+Formas de IPC: memoria compartida o algun otro recurso(archivo bbdd etc), pasaje de msjs.
+
+File descriptors: como tal representan instancias de archivos abiertos, son indices dentro de la tabla de archivos abiertos por el proceso, por lo tanto no es mas 
+que un numero entero.Cada proceso tiene su propia tabla que se guarda en su PCB,cada entrada apunta a un archivo.
+Hay 3 archivos que se esperan abiertos casi siempre en cada proceso: 0 para standar input, 1 standar output, 2 standar error. 
+La tabla de archivos abiertos se hereda del proceso padre y ni siquiera con exec() se reemplaza, por lo que el hijo tendra todos los archivos abiertos por el padre
+(incluidos pipes).
+Para interactuar con archivos se usa write() y read() respectivamente (funciones,no syscalls).
+----PIPES----
+Es un pseudoarchivo que permite la comunicación entre procesos,es temporal y anonimo (salvo que se lo nombre explicitamente) y se lo trata como si fuera un buffer
+del que se lee y escribe en manera secuencial. Lo que es más: se lo debe interpretar como un byte stream, no hay noción de separación por mensajes.
+Cuando se lo crea agrega su extremo de escritura(pipefd[1]) y de lecura(pipefd[0]) a la tabla de file descriptors(un extremo en una tabla de dos procesos(o más) 
+distintos).
+Algo que no menciona en la teorica pero es importante es que un proceso debe cerrar todos los extremos de pipes que no vaya a leer o escribir ya que los pipes llevan
+un registro de cuantos le apuntan a c/extremo, si hacemos esto cuando cerremos el extremo de escritura del proceso que si estaba escribiendo, el proceso que estaba
+leyendo se encontrara un End-OF-File que le indica que no llegara nada más por ahí y puede cerrar su extremo de lectura (el pipe queda inutil).
+Consideraciones: en la materia se usan pipes unidireccionales, pero nada prohibe los bidireccionales, es mas complicado de manejar si. La funcion que crea pipes
+es pipe(pipefd[2]) y la función dup2 permite redireccionar a donde apuntan los fd.
+
+-------Sockets--------
+Interfaz de comunicación entre procesos para el intercambio de datos.
+Socket unix: dentro de un mismo sistema.Usan archivos en el sistema de archivos como puntos de conexió y no requieren configuración de red.
+Se usa el diseño cliente-servidor
