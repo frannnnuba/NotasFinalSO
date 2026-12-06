@@ -2,3 +2,29 @@ SO: software que corre en nivel 0 que hace de intermediario entre el hardware y 
 Elementos que componen un S.O: 
 kernel: se encarga de las tareas fundamentales y se compone de diversos subsistemas.
 Drivers:programas que son parte del sistema operativo y manejan los detalles de bajo nivel relacionados con la operación de los distintos dispositivos.
+
+Proceso: un programa que se compila a codigo objeto y se pone a ejecutar.Visto desde la memoria, un proceso tiene:
+Área de texto: donde se guarda el mismo codigo de maquina del programa.
+Área de datos: donde se almacena el heap..
+Stack del proceso (donde se guardan las vars locales, IP, FP etc).
+
+--ACTIVIDADES DE UN PROCESO----
+Terminar: el proceso con exit() indica al SO que puede liberar sus recursos y suele indicar el codigo de terminación.
+Notar que la syscall es _exit() y nunca retorna, el proceso queda en estado zombie hasta que su padre lea su estado de terminación (el padre hace wait).
+Como tal, Fork() no es una syscall pero en la materia se la trata como tal, en el árbol de procesos pone un hijo debajo del proceso que lo creo y le pone su mismo
+codigo pero tienen pid distinto, si el hijo quiere hacer otro codigo tiene que lanzar alguno de los exec().
+Ejecutar en cpu: se lo ejecuta por 'quantums', esto implica preemption(desalojo) y lo decide el scheeduler.Todo esto conlleva context switch(cargar registros,ip etc)
+El ip y los reg se guardan en la PCB(process control block), los context switch se hacen colgandose de la interrupción del reloj.
+
+------SYSCALLS------
+Las hacen los procesos, implican una llamada a kernel (cambio en privilegio,contexto,interrupción etc), en si son una API de servicios que ofrece el so.
+La biblioteca estandar de C ofrece funciones que no son syscalls pero terminan llamandolas a la larga (fork llama a clone(),printf llama a write())
+Cuando hay E/S el proceso puede elegir entre busy waiting,polling o interrupciones. La ultima en ppo sería la mejor, duerme al proceso hasta que este lista su E/S
+
+Estados de un proceso: listo,corriendo,bloqueado,terminado.
+POSIX(portable operating system interface,uniX) provee: creación de procesos, pipes,señales,ops de arch/dir etc...
+
+SEÑALES: mecanismo que incorporan los sistemas operativos POSIX, y que permite notificar a un proceso la ocurrencia de un evento.El proc recibe la señal y ejecuta
+un handler para esa señal
+THREADS: cada thread sale del mismo proceso, comparten cosas como el espacio de direcciones(memoria) archivos abiertos y área de texto(codigo ejecutable)/datos(vars
+globales y estaticas),el heap es compartido, pero mantienen su propio stack registros EFL EIP 
