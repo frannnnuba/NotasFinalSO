@@ -1,0 +1,8 @@
+Se trata de optimizar las sig cosas(algunas contradictorias entre si):
+Fairness, uso max de la cpu,carga del sistema (min. la cant de procesos que esperan la cpu),tiempo de respuesta,latencia, min. tiempo de ejecución,rendimiento,
+liberacion de recursos.
+Si el scheduler es con desalojo de procesos se le llama preemptive.
+Diferentes estrategias:
+FCFS: el que llega usa la cpu hasta terminar, en forma de cola.
+Si se agrega prioridades se corre el riesgo de inanición, osea procesos que nunca llegan a usar la cpu.
+RR: darle un quantum a c/proceso.
