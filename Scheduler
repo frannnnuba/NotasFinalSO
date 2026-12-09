@@ -6,3 +6,9 @@ Diferentes estrategias:
 FCFS: el que llega usa la cpu hasta terminar, en forma de cola.
 Si se agrega prioridades se corre el riesgo de inanición, osea procesos que nunca llegan a usar la cpu.
 RR: darle un quantum a c/proceso.
+Colas de prioridad:1er idea varias filas a mas prioridad mas rapido se le da cpu pero menos quantum, a las colas de menos prioridad mas quantum pero
+mas esporadicamente. Procesos interactivos y de E/S a la de mas prioridad
+SJF: se sabe o se presupone el tiempo estimado que le llevará a los procesos, puede pensarse como el tiempo hasta que vuelva a necesitar E/S también.
+Real Time (RT): deadlines estrictos. EDF(earliest deadline first)
+En SMP(simmetric multi.processing): el problema esta en la cache, si se le asigna un procesador que no tiene los datos cargados puede ser peor a esperar
+un poco donde ya los tenia(esperar a esa cpu se llama afinidad), 
