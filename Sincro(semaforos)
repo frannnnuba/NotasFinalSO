@@ -1,1 +1,15 @@
-
+Condición de carrera: cuando dos procesos/threads comparten recursos y ambos quieren accederlos a la vez y lleva a resultados que no son equivalentes a alguna
+ejecución serial. Ej teorica: fondo de donación mal actualizado y ticket perdido/repetido.
+Posible solución, Exclusion Mutua de Zonas Criticas: parte de un codigo tal que solo puede haber un proc a la vez, todos los que esperan eventualmente podran
+ingresar, ningún proceso por afuera puede bloquear a otro.
+Alternativas de implementar Z.CRI
+Suspender interrupciones en la ZCRI: si bien puede funcionar, elimina la multiprogramación(muchos progr ejecutando al mismo tiempo poniendo a dormir al que 
+se puso a hacer I/O) y trae muchos problemas.
+Locks (var booleana): si lo haces solo con logica no funciona, necesitas HW.
+TAS(TestAndSet): instruccion provista por el HW para setear un valor atomicamente a 1,pone 1 y devuelve el valor anterior.La forma naive de implementar esto
+es  tener el lock compartido, y antes de entrar a la sección critica poner un while(TAS(lock)) cuando sale de la seccion critica ponerlo en false, notar que
+si bien asegura exc mut esta haciendo busy waiting furioso innecesariamente. Agregar sleeps y wakeup sin mas no arregla el problema.
+-----SEMAFOROS------------
+Semaforo: var entera que inicializa con cualquier valor, solo responde a wait y signal,se implementan tal que ejecuten sin interrupciones por lo que wait
+ y signal son atomicas. LA dif con los anteriores es que wait pone al proc a dormir si el sem <= 0.
+Deadlock: A necesita algo de B para seguir ejecutando y B necesita algo de A.
