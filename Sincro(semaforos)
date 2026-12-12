@@ -13,3 +13,12 @@ si bien asegura exc mut esta haciendo busy waiting furioso innecesariamente. Agr
 Semaforo: var entera que inicializa con cualquier valor, solo responde a wait y signal,se implementan tal que ejecuten sin interrupciones por lo que wait
  y signal son atomicas. LA dif con los anteriores es que wait pone al proc a dormir si el sem <= 0.
 Deadlock: A necesita algo de B para seguir ejecutando y B necesita algo de A.
+Surgen bools/int atomicos en base al hw, estos van a servir para lo sig:
+Spin lock:en base a un bool atomico construye un lock, el lock() no es atomico igual. Es caro por el busy waiting, mejor testear antes de hacer TasLock (TTASLock)
+A veces usar estas variables atomicass te ahorra el esperar como con sems 
+----CONDICIONES DE COFFMAN----
+Condiciones necesarias para un deadlock:
+a) Exclusión mutua: un recurso no puede estar asignado a más de un proceso
+B) H&W: los procesos que ya tienen un recurso pueden solicitar otros.
+C) no har mecanismo para sacarle los recursos a un proceso
+d) Espera circular: hay un ciclo de espera de recursos. Nodos: recursos y procesos, hay ciclo si hay espera de recursos(arista)
