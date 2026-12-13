@@ -1,0 +1,45 @@
+Manejador de memoria: manejar el espacio libre/ocupado,asignar y liberar memoria, controlar el swapping.
+Swapping: pasar a disco el espacio de memoria de los procesos que no estan ejecutando.
+Lo mas sencillo para evitar tener que hacer swapping(que es lento) es que si entran ambos en memoria dejarllos mientras se pueda.
+Surge la idea de fragmentos fijos pero es ineficiente, tener un registro de base y dirs relativas, surgen 3 problemas:
+Reubicación: cambio de contexto
+Protección: mem privada de los procesos
+Manejo de espacio libre: evitar la fragmentación.
+Fragmentación: tenemos suficiente memoria para atender una solicitud pero no es continua
+Organización de la memoria: crece hacia las direcciones bajas, stack> heap> BSS, DATA > TEXT
+hay 2 formas de ver la organizacion
+Bitmap: dividirla en bloques iguales,1 si esta ocupada 0 si no, no se suele usar xq requiere una barrida linealpara encontrar
+bloques consecutivos.
+Lista enlazada: cada nodo representa un proceso o un bloque libre.
+Coalescing:juntar fragmentos de memoria contiguos luego que un proceso haya terminado.
+Diferentes estrategias para lista de bloques: first fit,best/worst fit,quick fit(una lista con los bloques de tamaños mas mas sol)
+Fragmentación externa: bloques libres pero pequeños y dispersos.
+Fragmentación interna: espacio desperdiciado dentro de los propios bloques.
+memoria virtual:si no tengo mas de N bytes de memoria y tengo un programa de M>N bytes pero no necesito mas de K<N 
+a la vez deberia poderse correr. Solucion: swapping + virtualización del espacio de dirs
+Para virtualizar la memoria se necesita del HW una unidad llamada Memory Management Unit(MMU),basicamente la cpu envia
+direcciones virtuales y la MMU envia direcciones fisicas a memoria.
+Cuando la memoria es virtualizada se interpreta como paginas y la mem fisica como marcos, la mmu traduce paginas a frames
+osea toma dirs virtuales y las convierte a pagina + offset, lo que se swappea son las paginas
+Cuando una pagina no esta en memoria la mmu tira PF, el SO la detecta y la carga pero para eso tiene que desalojar
+alguna pagina (tecnicas mas adelante)
+Para evitar tablas de paginas muy grandes se usan paginas multinivel (mismo concepto del indireccionamiento simple de indodos)
+entre otras cosas una entrada de la tabla de paginas tiene: el page frame, bit de ausente/presente, bit dirty(solo estos se escriben a disco al desalojarlas) etc
+Las tablas estan en mem (¿RAM o DISCO?) por lo que puede ser lenta su busqueda, solucion ponerle una cache que mapea pags
+a frames sin pasar por las tablas. A esto se lo llama MEMORIA ASOCIATIVA.
+Reemplazo de pags: el teorico ideal (reemplazaar la que se va a volver a usar mas lejos en tiempo), FIFO,second chance,not recently used(pags que no fueron 
+referenciadas ni modificadas, seguidas por ref pero no mod y por ultimo las mods ya que desalojarla imp bajar a disco,LRU
+Las estrategias no son infalibles, a veces se las combina con cargar las pags vecinas y no esperar al PF, hay paginas de solo lectura y no swappeables(seguridad)
+PF: el kernel capta la interrupción, guarda el IP y otros reg en la pila y si tenia permisos para la pagina la trae, hay que seleccionar
+un page frame para eso los algo. si estaba dirty se tiene que bajar y se duerme al 'proceso' de I/O del kernel 
+hasta que se haya bajado la pag, luego se la carga y se actualiza la tabla de pags para marcar que esta cargada
+THRASHING: hay mucha competencia por la memoria y el SO se pasa cambiando pags de mem a disco, la mayor parte del tiempo esta haciendo mantenimiento en vez de trabajo
+
+--Proteccion y Reubicación----
+Prot: cada proceso tiene su propia tabla de pags, no puede acceder a la de otro,osea segmentos.
+Segmentos: las pags son invisibles, el prog apunta a segmentos. Son de tamaño variable, se combina con paginado
+Todo depende de si usamos paginacion o no (virtualizacion vs fisica), hay dos reg que sirven para indicar que reg se va a usar
+dentro de sus campos hay bits de seguridad, si se los modifica el SO mata todo
+Segmentacion vs paginacion: pags son invisibles al prog los segmentos no, los seg provee n varios espacios de direccionamiento que pueden estar solapados,los seg
+facilitan proteccion (en pag se puede tambien), segmentacion brinda espacios e memoria separados al mismo proceso.
+Copy on write: hijo y padre comparten memoria hasta que alguno tenga que escribir luego se duplican.
