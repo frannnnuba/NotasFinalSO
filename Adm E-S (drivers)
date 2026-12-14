@@ -1,0 +1,42 @@
+Un disp de E/S conceptualmente tiene dos partes: lo fisico y el controlador
+Como tal los procesos 'hablan'con la API del SO, la cual tiene un subsistema de E/S que lleva a los drivers de c/dispositivio.
+Drivers: componentes de soft que conocen las particularidades del HW que controlan.Los drivers corren en nivel 0
+Pueden interactuar con los disp de 3 maneras:
+Polling: periodicamente verifica si el disp se comunico, sencillo pero consume mucha cpu
+Interrupciones: el disp avisa con la interrupcion, pueden pasar eventos asincronicos (ventaja), desventaja cambios de ctxto.
+DMA(acceso directo a memoria): para transferir grandes vols de datos, la cpu no interfierarequiere de HW el controlador de DMA.
+Subsistema de E/S: da una API (opne,close,read,write,seek)
+Los disp se pueden separar en dos grupos: 
+Char device: se transmite la info byte a byte. No utilizan cache y no soportan acceso aleatorio.
+Block device: se transmite la info en bloque. Permite acceso aleatorio y usa un buffer(cache)
+Para ocultar particularidades de los disp se brinda en lo posible apis uniformes(tarea del SO),para eso todo se considera un archivo y hay funciones de alto nivel 
+archivos (drivers estan en kernel).Para que las cosas anden hay que planificar bien la E&S
+En el disco hay cabezales que se mueven,queremos min esos movimientos.
+Ancho de banda: cant de bytes que puede transferir a la vez.
+Latencia rotacional: tiempo necesario para que el disco rote y la cabeza quede donde se quiere
+Tiempo de busqueda: tiempo que necesita la cabeza para ubicarse sobre el cilidro que tiene el sector buscado
+Politicas de scheduling de E/S: FIFO, shortest seek time first (mas cercano a donde esta ahora el cabezal, puede prod inanición)
+otro es scan: ir en un sentido atendiendo a los pedidos que estan en el camino y luego a los otros(es no deterministico)
+SSD: mejores para la lectura ya que no tienen componentes mecanicos, lectura es mas complicada. Consumen menos energia
+Gestion del disco:
+Formateo: se ponen pregfijos y sufijos a c/sector que sirven como flag de si esta dañado.En el medio van los datos
+Booteo: carga un miniprograma a disco de la ROM que carga ciertos sectores de comienxo del disco.
+Bloques dañados: se pueden manejar por soft y el sis de  archivos se encarga de anotarlos (FAT), los discos SCSI tienen sectores extra para reemplzar los dañados,
+si detecta un sector dañado lo anota en una tabla interna de remapeo y usa otro secto.
+Spooling: forma de manejar dispositivos que requieren acceso dedicado en sistemas pensados para multiprogramacion(impresora,cola de trabajos).
+Proteccion de la información (no seguridad):backups, se suele hacer en cintas(?),la otra es copiar en otro disco los datos
+Estrategia: una vez cada X tiempo copia total, luego copia incremental(solo lo que se modifico desde la ultima copia incremental),y copia diferencial(desde la total)
+RAID(redundancy array of inexpensive disks):se escribe en dos discos a la vez, si uno se rompe esta el otro ademas esta la ventaja de que puedo leer dos veces de disco
+Niveles de RAID:
+0: sin redundancia pero mejor rendimiento, si los discos estan en controladoras distintas paralelismo de esceritura
+1: espejado de discos, es caro.
+0+1: combina ambos, archivos espejados pero para leer leo un bloque de c/disco
+2 y 3: por c/bloque info adicional para saber si se daño o no,algunos errores se pueden arreglar con la info redundante, c/bloque logico se distribuye entre todos los 
+discos. Raid 2 necesita 3 discos de paridad mientras que Raid 3 solo uno. Ques es el disco de paridad? Basicamente si tengo dos discos con 1001 y 1110 el disco de 
+paridad hace un xor entre ambos y guarda 0111, si pierdo el 1110 lo puedo recuperar haciendo xor de la paridad con 1001 lo malo es que es mas lento que RAID 1 ya que
+todos los discos participan de todas las E/S.
+4:es como 3 pero hace el separamiento a nivel de bloque (c/bloque en un solo dissco en vez de bytes o cualquier otra cosa)
+5: datos redundantes distribuidos en N+1 discos.C/bloque de C/ archivo va a un disco distinto. No hay mas cuello de botella en las escrituras pero hay que mantener
+la paridad distribuida que no es trivial, las recuperaciones pueden ser lentas.Ver dibujito para intuicón
+6:como 5 pero hay dos bloques de paridad distribuidos entre los discos. Soporta hasta rotura de dos discos
+RAID no protege de borrar archivos o si se corrompen los archivos internamete
