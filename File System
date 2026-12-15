@@ -1,0 +1,24 @@
+Booteo: proceso de arranque desde que se enciende el HW hasta que el sistema esta listo para usar
+BIOS/UEFI: inicializa HW basico.
+Cargador de arranque(GRUB): selecciona y carga el kernel.
+Kernel: arranca el SO.
+Init/Systemd: arranca los servicios del sistema.
+Master Boot Record(MBR): esquema de particionado asoc a BIOS, el primer secto de disco tiene cod de arranque y una tabla de particiones
+Guid Partition Table(GPT): esquema de particionado mas moderno asoc a UEFI,permite también muchas mas particiones.
+Grub: permite elegir entre distintos SO, le pasa el control a otros bootloaders.
+-----Archivos------
+Def:secuencia de bytes sin estructura identificables por un nombre y con una extensión (optativa?).
+File System: modulo dentro del kernel encargado de organizar la info del disco.La resp del FS es la organizacion log de archivos:
+interna: resp de usuario
+externa: como se ordenan los archivos, todos los FS soportan directorios por lo que un árbol puede representarlo.
+Link: alias,otro nombre para el mismo arc., ahora no es más arbol si no grafo. Todos soportan links
+El FS determina también como nombrar archivos.
+Para el FS un archivo es una lista de bloques + metadata, lo más sencillo es ponerlos contiguos en el disco(no escala obviamente)
+FAT:tabla que por c/bloque dice donde esta el sig, sigue la idea de lista enlazada sin desperdicir esp del bloque para indicar el sig. sin 
+embargo el tamaño de la tabla puede ser un problema y es autocontenida: si el sistema falla la tabla estaba en memoria. No hay manejo de seguridad
+INODOS: cada archivo tiene su inodo,en las primeras entradas hay atributos (tam.,permisos etc), luego direcciones de bloques directos(12)
+luego vienen single indirect block(1), double indirect block(1), triple indirect block(1). 
+De este modo podemos tener en mem solo las tablas de archivos abiertos, tabla por archivo es menos autocontenida.
+Directorios: hay un inodo reservado para el root dir,por c/ arch o dir dentro del dir hay una entrada(DirEntry),dentro del bloque se guarda una
+lista de (inodos,nombre de archivo/directorio).
+Hay links duros(hard links) que son los que apuntan al inodo directo y los symbolic links que son los que apuntan al directorio donde esta el archivo.
