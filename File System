@@ -22,3 +22,38 @@ De este modo podemos tener en mem solo las tablas de archivos abiertos, tabla po
 Directorios: hay un inodo reservado para el root dir,por c/ arch o dir dentro del dir hay una entrada(DirEntry),dentro del bloque se guarda una
 lista de (inodos,nombre de archivo/directorio).
 Hay links duros(hard links) que son los que apuntan al inodo directo y los symbolic links que son los que apuntan al directorio donde esta el archivo.
+Metadatos: permisos,tamaños,propietarios,fecha de creación/mod/acceso,bit de archivado etc
+Se usa caches para bloques de disco (la comparte con las paginas son lo mismo), se puede escribir en la cache obviamente y se puede hacer de manera ordenada,
+otra veces las apps pueden pedir escrituras directo a disco.
+Consistencia: hay syscalls que permitan forzar a disco las pag dirty, pero si se va la energia tampco es seguro, para eso se provee un prog que restaure la 
+consistencia del FS recorriendo el disco y por c/ bloque cuenta cuantos inodos le apuntan y cuantas veces aparece ref en la lista de bloques libres, a partir
+de eso se toman medidas correctivas.Puede ser muy costoso(hay que recorrero todo el FS), surge:
+Journaling: es un log.Se escribe en bloques consecutivos.
+Soft updates:rastrear las dependencias en los cambios de la metadata para grabar solo cuando hace falta
+Cars avanzadas:tratar de dar ciertas cuotas de disco a c/usuario,encripción,snapshots(foto del disco,solo duplica los bloq que se mod),manejo de RAID por soft
+(mas lento pero mayor control, indp del proveedor),compresión.
+NFS(Network FS): se monta un FS remoto en el sistema local pero se lo accede transparentemente, para eso el SO agrega una capa llamada Virtual FS, esta capa
+tiene vnodes x c/arch abierto que se corresponden con inodos si son locales y otra info si son remotos.Del lado del cliente se necesita un modulo de kernel
+del lado de servidor no.
+----ESTRUCTURAS DEL FS EXT2------
+SUPERBLOQUE: contiene metadatos como el tamaño,cant de espacio libre y donde se encuentran los datos.Hay varias copias pues si se rompe no se podria saber que
+partes del FS contienen información.
+Group Descriptor:?
+Inodo: distinta info entre ella el tipo de arch, tamaño en bytes, ultimo acc/mod, contador de hard links. Notar que el nombre no esta en el inodo
+
+~~~~
+LVM: sistema de admin de volumenes logicos que prop mayor flexibilidad en la gestion del almacenamiento.Permite redimensionar particiones facilmente,crear snapshots
+se pueden hacer esas operaciones en caliente (sin necesidad de downtime).
+Componentes:
+Physical volume: disco o particion fisica
+Volume group: agrupación de physical volumes.
+Logical volume: volumen logico dentro de un volume group
+
+BIBLIOGRAFIA A LEER:
+Cap´ıtulo 1, secci´on 1.3.6, cap´ıtulo 4 y cap´ıtulo 10, secci´on
+10.3.6 del libro Modern Operating Systems, 5th edition,
+Andrew S. Tanenbaum.
+Cap´ıtulo 2, secci´on 2.9.2 y cap´ıtulos 13 a 15 del libro
+Operating Systems Concepts, 10th edition, Abraham
+Silberschatz & Peter B. Galvin.
+Ext2: https://tldp.org/LDP/tlk/fs/filesystem.html
