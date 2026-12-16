@@ -1,0 +1,14 @@
+Seguridad de la información:Confidencialidad,Integridad,Disponibilidad.
+En los sistemas suele haber: sujetos,objetos,acciones. No son excluyentes entre si (procesos).
+AAA: Authentication,Authorization,Accounting(auditoria,dejar registrado lo que se hace).
+Criptografia:
+Simetrica: misma clave para cifrar y descifrar. 
+Asimetrica: clave publica y clave privada.
+Hash criptografico: resumen de tamaño fijo, no es cifrado ni tiene clave de descifrado. Cifrado por si solo no garantiza integridad.
+Funciones de HASH para uso en seguridad: se pide que cumplan:
+Resistencia a preimagen: dado h es dificil encontrar m tal que H(m)= h.
+Resistencia segunda preimagen: dado m1, es dificil encontrar m2!=m1 tal que H(m1)=H(m2)
+Resistencia a colisiones: es dificil encontrar m1!=m2 con el mismo hash.
+Para autenticar datos se usan MAC o firmas digitales, si no cualquiera puede interceptar el msj y reemplazarlo y reemplazar el hash.
+Contraseñasn: guardar un derivado resistente a ataques offline, no el secreto en claro ni cifrado reversible, agregar salt aleatorio no secreto.
+SSH:
