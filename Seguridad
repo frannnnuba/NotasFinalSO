@@ -11,4 +11,16 @@ Resistencia segunda preimagen: dado m1, es dificil encontrar m2!=m1 tal que H(m1
 Resistencia a colisiones: es dificil encontrar m1!=m2 con el mismo hash.
 Para autenticar datos se usan MAC o firmas digitales, si no cualquiera puede interceptar el msj y reemplazarlo y reemplazar el hash.
 Contraseñasn: guardar un derivado resistente a ataques offline, no el secreto en claro ni cifrado reversible, agregar salt aleatorio no secreto.
-SSH:
+SSH: requiere verificar la identidad del servidor.El servidor demuestra su identidad con una clave de host y el cliente debe verificarla con una referencia
+confiable, el servidor tiene la clave publica del usuario autorizada, el cliente firma datos vinculados a la sesión con su clave privada.
+RSA: p y q primos grandes, n=pq.se tiene la clave publica (n,e) y privada (n,d). Se cifra con la clave publica del receptor y con su clave privada se descifra 
+Firma digital con RSA: calcular hash del documento, encripto el hash con la clave privada, se desencripta con la clave publica del emisor y tiene que vertificarse
+que el autor es quien afirma (autoridad certificante), un certificado vincula una identidad con una clave publica 
+Post-Quantum Criptography: el algoritmo de Shor amenaza a RSA,DH y ECC. No afecta a AES(cifrado por bloques) y hashes de la misma manera
+Autenticación con hash: ataque de 'replay' si el canal no es cifrado y las funciones de hash no lo impiden. Challenge-Response surge como medida: el serv elige un numero
+al azar y se lo comunica al cliente, que encripta la contraseña usando ese numero, el servidor hace lo mismo y compara.
+~~~~~~~~~
+Monitor de referencias: mecanismo que media cuando sujetos intentan realizar ops sobre objetos en función de una politica de acceso, controla c/ acceso relevante.
+Permisos: se suele representar con una matriz de control de accesos de objetosxsujetos, donde las celdas son las acciones permitidas.Lo que no esta declarado no esta permitido.
+DAC:
+MAC
