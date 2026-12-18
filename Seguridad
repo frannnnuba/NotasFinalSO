@@ -22,5 +22,25 @@ al azar y se lo comunica al cliente, que encripta la contraseña usando ese nume
 ~~~~~~~~~
 Monitor de referencias: mecanismo que media cuando sujetos intentan realizar ops sobre objetos en función de una politica de acceso, controla c/ acceso relevante.
 Permisos: se suele representar con una matriz de control de accesos de objetosxsujetos, donde las celdas son las acciones permitidas.Lo que no esta declarado no esta permitido.
-DAC:
-MAC
+DAC:control de acceso discrecional, el prop le da permisos a otros. En unix es el rwx, no debería haber arch ejecutables y modificables a la vez
+MAC: control de acceso mandatorio, impone politicas puede ser por dominio niveles etc. Pueden coexistar junto con dac, pero dar permisos de dac no basta contra mac.
+Procesos: heredan los permisos de quien los invoca, pero con setuid puede tener mayores permisos.
+DAC en Windows: Los objetos tienen una lista de tuplas especificando acceso denegado/aceptado, a quien afecta (user,group,everyone), y los permisos que tiene.Si hay contradicciones
+toma precedencia el mas restrictivo (minimo privilegio).
+MAC en Windows: MIC (Mandatory Integrity Control) agrega controles obligatorios a las DACLs(lo de arriba), niveles asociados a tokens de procesos y etiquetas de objetos, no hay write up
+(proc de menor integridad no modifican obj de mayor).
+
+------SEGURIDAD DE SOFTWARE-----------
+Se puede implementar mientras se piensa la app (diseño),escribiendo el codigo(implementación)y cuando se encuentra operativa(operación).
+Los errores de implementación son mas faciles de corregir que los de diseño, puede ser por vars de entrada/ambiente suposiciones de como se ejecutara etc
+Vulnerabilidades tipicas:
+Buffer Overflow: se pushea el IP y los parametros, luego las vars locales reservan espacio en el stack incluyendo buffers(arrays) si no controlamos que lo que se escribe en el buffer
+sea del tamaño del buffer se pueden pasar valores distintos a lasa vars y al IP. Formas de mitigarlo incluyen randomizar el espacio de dirs del stack, impedir ejecutar en pag marcadas no
+ejecutables y los stack canaries que detectan corrupciones antes de retornar.c
+Control de parametros: suele funcionar mejor si puede llevar a escalado de privilegios o si ya corria con privilegios de root. Se soluciona con minimos privilegios y con 'tainted data' osea
+filtrar/prohibir ciertos caracteres como ; & | etc.
+Cond de carrera: el ejemplo tipico es la creación de archivo si no existe combinado con links para sobreescribir archivos importantes.Se soluciona haciendo atomicas las ops que permiten
+la cond de carrera  (chequear si existe y luego crear no, todo en una op). Otra parecida es la alteración entre la comprobación de existencia de una ruta y su uso (read con creación)
+En contenedores comparten kernel y pueden llegar a afectar al host, en VMs tienen kernels separados pero dependen del hipervisor.
+Otros ataques: DOS, escalado de privilegios, usar un acceso para comprometer otros sistemas, extraccion de info y persistencia, ataques por etapas.
+
