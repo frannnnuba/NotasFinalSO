@@ -1,0 +1,17 @@
+Virtualización: varios recursos fisicos como varias copias de recursos logicos.
+Virtual Machine Monitor(VMM): controla la ejecución de una o más VM. Props clasicas:
+Fidelidad: un programa debe comportarse igual que en el HW real.
+Control de Recursos: el VMM mantiene el control de los recursos fisicos de la maquina.
+Eficiencia: una parte importante de las instrucciones deben ejecutarce en el procesador.
+C/ VM tiene su propio kernel los cuales estan interactuando con el VMM que a su vez interactua con el HW.
+Simulación: en el Host se construye una var de estado artificial que representa al sistema huesped, se lee c/instrucción y se mod el estado como si esta se ejecutase realmente.Puede ser muy lento
+Emulación:el sistema emulado se ejecuta realmente en la cpu del Host y se emulan los otros comp de HW. Cuando la VM cree que hace I/O lo hace contra el controlador de VMs que a su vez hace de proxy 
+del disp real: Problema: no hay separación de privilegios, la velocidad de acceso a dispositivos podria empeorar potencialmente
+Virtualizacion asistida por HW evita los sig problemas:
+Ring aliasing (problemas de permisos para ciertas instrucciones)
+Address-space compression: (para el host es un unico proceso, como evitaría que la VM no pise mem de la emulacion?)
+Non-faulting acces to privileged state (alguna inst privilegiadas generan un trap cuando se ejecutan sin permiso, pero no todas)
+Interrup virtualization (hay que simular las interrupciones del sistema Host).
+Acces to hiden state (parte del estado de la cpu no es consultable por el soft)
+Ring compression (no  hay proteccion entre kernel y usuario)
+Frequent access to privileged resources (el controlador puede bloquear el acceso a ciertos recursos,pero si pasa seguido eso se transforma en un cuello de botella).
