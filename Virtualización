@@ -15,3 +15,14 @@ Interrup virtualization (hay que simular las interrupciones del sistema Host).
 Acces to hiden state (parte del estado de la cpu no es consultable por el soft)
 Ring compression (no  hay proteccion entre kernel y usuario)
 Frequent access to privileged resources (el controlador puede bloquear el acceso a ciertos recursos,pero si pasa seguido eso se transforma en un cuello de botella).
+Dos extensiones para virt por HW e instrucciones para alternar entra ambos:
+VMX root: las instrucciones se comportan de manera similar, pero hay algunas extensiones (Host).
+VMX non-root: El mismo set de instrucciones pero concomportamiento restringido (huesped).
+Virtual Machine Control Structure (en memoria):tiene campos de control (que interrupciones recibe el huesped,puertos de I/O etc), el estado completo del 
+host y del huesped.La idea es que cuando el huesped ejecuta una acción 'prohibida' sale de modo vmx-root y le avisa al controlador de VM que decide que se hace
+Memoria:el huesped administra su propia memoria pero las dirs fisicas que ve no son las reales(tabla de pag del huesped) y el hipervisor traduce las tablas para pasar
+de fisicas de huesped a fisicas de Host
+¿Que pasa con las optimizaciones que ten´ıan el kernel y el FS para acceder al disco de manera eficiente? IA: se pierden las mejoras, Doble caché de páginas 
+Planificadores de I/O en conflicto Falsa sensación de contigüidad en el FS Escrituras síncronas (fsync) más lentas: 
+¿Y con picos de carga en m´as de una CPU? Para el host no son mas que Threads que quieren usar cpu, ocurre: CPU Steal Time (no puede usar cpu x mas que este listo),
+Lock Holder Preemption, problemas de sincro tratando de dar cpus a distintos VMS al mismo tiempo y no alcanzan, perdida de localidad Numa y cache L1/L2.
