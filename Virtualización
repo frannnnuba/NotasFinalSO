@@ -26,3 +26,9 @@ de fisicas de huesped a fisicas de Host
 Planificadores de I/O en conflicto Falsa sensación de contigüidad en el FS Escrituras síncronas (fsync) más lentas: 
 ¿Y con picos de carga en m´as de una CPU? Para el host no son mas que Threads que quieren usar cpu, ocurre: CPU Steal Time (no puede usar cpu x mas que este listo),
 Lock Holder Preemption, problemas de sincro tratando de dar cpus a distintos VMS al mismo tiempo y no alcanzan, perdida de localidad Numa y cache L1/L2.
+---------CONTENEDORES------------------------
+Diferencia con VM: no hay sistema operativo por contenedor, si no que hay un motor de contenedores (podman,docker etc) que media con el SO del host.
+Runc: runtime OCI que crea y configura  contenedores usando mecanismo del kernel linux.
+Los contenedores no son virtualizaciones completas, se apoyan en funciones de linux y consiguen aislamiento, lim de recursos y FS eficientes.
+Comp fundamentales: namespaces,cgroups y layered FS.
+Namespaces:
