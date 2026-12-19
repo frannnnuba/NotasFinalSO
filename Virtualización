@@ -31,4 +31,17 @@ Diferencia con VM: no hay sistema operativo por contenedor, si no que hay un mot
 Runc: runtime OCI que crea y configura  contenedores usando mecanismo del kernel linux.
 Los contenedores no son virtualizaciones completas, se apoyan en funciones de linux y consiguen aislamiento, lim de recursos y FS eficientes.
 Comp fundamentales: namespaces,cgroups y layered FS.
-Namespaces:
+Namespaces: proveen el aislamiento entre procesos,hay distintos (espacio de procesos,red, FS,nombre del sistema, mecanismo de IPC, privilegios y UID/GID,manejo del clock).
+Cgroups: permite limitar y contabilizar recursos (Cpu,memoria,I/O de disco,red(parcialmente)) evitan que un contenedor consuma todo el sistema.
+Layered FS: capas de solo lectura y una superior de escritura,c/capa rep cambios respecto a la anterior.Se basa en OVerlayFS
+OverlayFS: hay un lowerdir (solo lecturas), un upperdir(cuando escribe un arc se copia acá y el de lowerdir queda distinto a este nuevo), y merged que es la combinacion final (upperdir toma precedencia
+sobre lowerdir al momento de mostrar archivos), de esta manera no se baja hasta la ultima capa para escribir. Cuando un archivo se borra se hace en upperdir(borrado logico), por eso no disminuye el tam
+de la imagen.Docker usa esta idea para construir por capas: la imagen arranca de la base,luego las dependencias app cconfigs etc y los contenedores escriben en una capa sup temporal
+Open Container Iniciative (OCI): estanar abierto para contenedores, con dos especificaciones principales que son el formato estandar de las imagenes y el comp estandar del runtime(runc).
+Seguridad de contenedores: comparten el kernel con el Host, distintos mecanismo (SElinux,Capabilites etc) reducen privilegios y accesos disponibles,vulnerabilidades del kernel o un contenedor privilegiado
+amplian superficies de ataque.
+Recursos: en contenedores los recursos son administrados directamente por el kernel del host, no hay una separacion de memoria como en VMS (se puede limitar cuanto con cgroups).
+Otra dif importante es que en VMS las vms se ven como threads de un proceso que es el hypervisor mientras que en contenedores se ven como procesos normales
+~~~
+Trusted Execution Environment(TEE):entorno de ejecución que usa mecanismos de seguridad generalmente respaldados por HW.Busca proteger la confidencialidad y/o integridad del cod y dato durante su procesamiento
+Atestación remota: el entorno genera evidencia criptografica que será verificada comparandola con una politica de confianza (no garantiza que la app no tenga vulnerabilidades).
