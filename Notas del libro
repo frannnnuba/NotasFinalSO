@@ -13,3 +13,11 @@ tiene el otro y en  consecuencia terminen ambos soltando el que tienen. una de l
 tiempo que es lo que lo provoco en primer lugar.
 Condiciones de Coffman memotecnica: Muchos Hombres No Cogen. M(utual exclusion)H(old and wait)N(no preemption)C(iclic wait).
 Copy on Write es sobre la memoria fisica (obvio).
+Hashing e identidad: notar que hashing por si solo solo demuestra integridad de un mensaje pero si un MiM sabe que funcion de Hash se utiliza puede reempla-
+zar facilmente los mensajes. Una forma de autenticación con los hashes es la simetrica: se establece una llave secreta común y se usa para firmar el hash con
+una MAC(message-authentication code) MACk(H(m))=m, el unico problema con esto es que no hay nonrepudiation (quien mando el msj,Alice o Bob?).La otra es
+firma deigital que actua parecido a RSA y es asimetrico.
+DAC en linux: permisos de archivos modificables con chmod para usuarios,grupos,univero.
+DAC en windows: lista de control de accesos (lista enlazada para usuarios/grupos/universo detallando que permisos tienen sobre el recurso y si lo tienen 
+revocado o efectivo)
+MAc en Linux: SELinux. Windows: MIC.
