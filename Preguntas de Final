@@ -1,0 +1,84 @@
+Preguntas de Baader:
+1. Dac vs Mac. Describir cada propiedad de los hash (resistencia preeimagen, resistencia segunda preeimagen y comisión). Explicar porque los mensajes hasheados
+“sin clave” de cliente a servidor tienen el problema de que el servidor no sabe de qué cliente provino (o algo así).
+Dac  es un tipo de permisos discrecional osea el dueño del recurso elige a quien otorgarle que permisos, puede coexistir con MAC pero tener permisos de DAC que MAC
+niega no van a garantizar esos permisos(se impone MAC), MAC es un sistema centralizado de politicas de acceso donde no se puede bypasear ni siquiera por los dueños
+de recursos o ROOT ya que sus cambios tienen protocolos fuertes.
+Resistencia a preimagen: dado h es dificil encontrar un m tal que H(m)=h.
+Resistencia a segunda preimagen: dado m1, es dificil encontrar m2!=m1 tal que H(m1)=H(m2).
+Resistencia a colisión: es dificil encontrar cualquier par m1!=m2 tal que sus hashes sean iguales.
+Los mensajes hasheados sin clave tienen el problema para servidores de no saber si quien envia el mensaje es realmente el cliente o si esta siendo victima de un ataque 
+MiM ya que puede interceptarse el mensaje original, reemplazarse y hashearse con la misma función de hash acordada entre cliente-servidor y no haber una clave secreta
+compartida entre cliente-servidor no se puede garantizar que el msj es de quien dice ser.
+
+2. Consumidor y productor (sincronización). No me acuerdo en detalle.
+Consumidor y productor es problema clasico de sincro respecto a boundedBuffer, no alcanza con locks a secas pues puede pasar el LostWakeUp problem.
+
+3. Explicar con detalla súper bloque, descriptor de grupo y los bitmaps en ext2.
+
+4. Explicar cómo funciona copy of write en fork y su ventaja. Explicar thrashing, en que condiciones se produce, porque la CPU no hace nada productivo?
+Copy-on-Write: al hacer fork() si se hiciera una copia de todas las pag fisicas del padre la creación del hijo tardaria mucho mas... y ni siquiera sabemos si las va a
+usar realmente puesto que muchas veces se llama a alguno de los exec() por lo que habremos gastado tiempo y recursos para nada, por eso hasta que alguno de los 
+procesos no vaya a escribir alguna de las paginas la comparten y se marcan como copy-on-write para que se haga la copia al escribir.
+Thrashing: hay demasiadas paginas que se tienen que cargar y el proceso no tiene asignados tantos frames como necesita, puede darse porque el programa no cumpla el ppo
+de vecindad o bien por tener escasos recursos asignados, en cualquier caso la cpu no puede hacer nada productivo ya que la mayor parte de su quantum se pasa trayendo 
+pags de disco a memoria, lo que alentece al sistema.
+5. Arquitectura contenedores vs VMs. Mencionar fuertemente hipervisor, SO Anfitrión y kernel anfitrión.
+Las VMs tienen varias diferencias con los contenedores dado que representan recursos distintos.
+Las VM virtualizand los recursos de HW , cada VM tiene su propio SO que es controlado por el hypervisor que se encarga de otorgar recursos entre las 
+VMs y de gestionar cuanto tiempo le da a cada VM, las VM son mas seguras que los contenedores dado que son aisladas del SO Host y el resto de vms.El SO huesped
+ejecuta como si estuviera solo osea se encarga de su scheduling (VCpus) y los dispositivos de I/o(que se hace contra el VMM que actua de proxy) y es el hipervisor
+quien se encarga de traducir estas instrucciones al SO Host y toda instrucción de la VM se ejecuta como de usuario(esto es un problema que se soluciona con un poco
+de ayuda del HW y mecanismo como VX-root). Para el SO una VM es un unico proceso que se apoya fuertemente en instrucciones del kernel de linux
+Los contenedores en cambio no tienen un SO propio si no que directamente corren sobre la cpu del host y el resto de HW se virtualiza, en cualquier caso hay algun motor
+de contenedores (podman,docker etc) con sus particularidades. Tiene 3 componentes principales:
+Namespaces: permiten el aislamiento entre contenedores.
+CGroups: permiten el manejo de recursos y limitarlos.
+Layered FS: permiten construir un FS en capas de lowdir,upperdir y merged de este modo se permiten las imagenes y poder tener eficiencia en las escrituras/borrado.
+
+Las preguntas eran
+- ipc: pipes, que son, para que se usan y tipos
+- procesos: para que sirve exit, que pasa cuando un proceso termina y que pasa si su padre finaliza antes
+- seguridad: modelo Matriz Access Control y List Access Control, como se implementan en linux y windows y algo más 
+- FS: que pasa si un archivo esta siendo linkeado a otro y se borra el primero(tipo copia y se borra el original), en detalle
+1)Los pipes son archivos que pueden ser anonimos(temporales) o con nombre(FIFO en unix) y sirven para comunicar procesos (en su forma mas basica entre procesos de la
+misma maquina), suelen ser unidireccionales y permiten transferir volumenes relativamente pequeños de datos, con la particularidad de que cada vez que se lo use se 
+debera invocar syscalls lo que puede llevar eventualmente a un overhead que otros mecanismos como memoria compartida no tienen(estos tienen sus propias particularidades).
+2)Exit() sirve para indicarle al SO que el proceso a terminado su ejecución y esta listo para ser retirado de la lista de procesos que necesitan tiempo de cpu(ya sea ready/
+waiting/running) y lo que tiene que hacer el padre del proceso es un wait de su hijo para que se libere sus recursos CC quedará como zombie, si el padre finalizara
+antes sin esperar a su hijo entonces este queda huerfano y puede ser adoptado por algún otro proceso, solia hacerlo systemd pero ahora otros procesos pueden acctuar 
+como subreapers para esta finalidad.
+3) MCA es un modelo de dominiosXrecursos donde los dominios son usuarios/grupos/universo y los recursos suelen ser archivos pero no se limitan a eso solamente, luego
+en cada celda M[i,j] se especifica que acciones tiene permitida el sujeto (min priv,lo que no se permite se prohibe).
+LAC es una lista que representa a los permisos de C/columna de la MCA ya que suele ser malo computacionalmente representar toda la matriz, en linux se suele
+representar con DAC tradicional y ACLs, mientras que en windows se logra representar con la 
+4) Depende del tipo de link:
+Hard link: el inodo bajara uno en su contador pero como sigue teniendo referencias no se borra (si se borra la entrada del directorio que apuntaba al inodo).
+Soft link: si el que se borra es el archivo entonces es un problema ya que lo que hace es apuntar al directorio donde estaba pero esa entrada ya no existe, no 
+necesariamente el archivo se borro (podia tener hard links en otro dir) pero ya no encontrara en ese directorio al archivo buscado.
+
+1)Seguridad: Stack overflow y como se agrava con el setuid
+Un stack overflow se produce cuando se sobreescribe en el stack las vars de parametro y locales + el IP dado que no se limito a escribir un input de usuario al espacio
+que se le habia reservado, esto puede ser peligroso ya que si se lo hace saltar a una dirección con codigo escrito por el atacante al pisar el IP y se combina con
+SETUID de mayor privilegio se puede ejecutar codigo arbitrario no desado y con el potencial de tomar control sobre el sistema abriendo terminales, cifrando archivos
+y demas problemas.
+2)Sincronización y scheduling: Sincro y mutex, como se tienen en cuenta por el scheduler. Hablar de los problemas de compartir recursos
+puede haber inversion de prioridades, si un proceso de baja prioridad tiene un lock que necesito uno de alta prio entonces este debe esperar, luego si un proc de 
+prioridad intermedia tiene un lock que necesita el de baja entonces la prioridad del de alta se ve gravemente afectada, luego una sollucion para esto es que temporalmente
+los procesos obtengan la prioridad del proceso del que esperan por su recurso bloqueado (si es mayor).
+Ademas pueden surgir dos problemas con la sincronizacion y scheduling: livelocks y deadlocks.Si dos procesos se traban porque quieren ejecutar al mismo tiempo pero se 
+bloquean y de manera colavorativa liberan sus recursos para que el otro avance y el scheduler los vuelve a poner al mismo tiempo entonces hay un livelock, si en cambio
+la espera se da porque hay una espera infinita de recursos entonces el sistema bajara su performance sin importar como elija el scheduler
+3)File system: Como se detectan inconsistencias en el fs y donde se almacena esa info. También hacer un diagrama y explicar la diferencia entre hard y soft link. 
+Mencionar la principal desventaja del hard link
+Las inconsistencias se detectan de manera correctiva en algunos FS con la desventaja de tener que recorrer todo el FS comparando los metadatos viendo cantidad de 
+referencias etc y tomando medidas correctivas si es posible, o la mas factible que es con logs: un archivo de solo append que se le escribe los cambios efectuados
+al FS, luego con los logs se pueden tomar acciones de DO/REDO/UNDO pero eso ya es decisión del SO(esto suele aparece más en bases de datos).
+4)Procesos: Como es el camino para leer un archivo, mencionar syscalls y validaciones de permisos. Relacionar con monitor de referencia
+Primero hay que hacer open() del archivo si no estaba abierto ya, esto implica empujar al stack los params de open y llamar a la función de la libc que hará un trap
+que lleva a espacio de kernel, se carga el numero de la syscall y se chequean con el monitor de referencia los permisos del usuario que quiere abrir el archivo(
+esto se hace antes de entrar a espacio de kernel) luego se carga el codigo de la syscall y se vuelve a la libc donde el proceso podrá o bien seguir ejecutarse o bien
+tener que esperar (ya sea porque se acabo su quantum o necesita input de I/O) en particular si el inodo del archivo no esta en memoria se tendra que traerlo de disco
+para poder ser accedido mas rapidamente con el overhead que eso implica. Una vez que esta cargado un camino parecido se sigue para read() la cual tendra que pushear
+sus params y linkear a la libc de read() la cual levantara el TRAP de kernel con el cual se buscara el numero de la syscall se cargara su codigo y se volvera al espacio
+de usuario en la libc donde finalmente se ejecutara el read, el cual en principio cargara lo leido a un buffer de manera que la lectura sea mas rapida.
