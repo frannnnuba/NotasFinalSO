@@ -1,0 +1,15 @@
+Hay 3 tipos principales de APIs: la de Windows, la de POSIX, la de JAVA.
+Google Chrome: evita el crasheo del navegador entero ya que tiene una arquitectura multiproceso.Separa a los procesos en 3 tipos: browser(navegador),renderer y
+plug-ins.El browser se encarga de manejar la E/S a disco y la user interface,se abre una sola vez cuando inicia chrome, luego los renderers son para c/ventana y si
+crashea uno solo afecta a esa pestaña.
+Sincronización en java: el primer mecanismo fueron monitores, luego vinieron reentrant locks,semaphores, and condition variables.C/ metodo tiene asociado un lock,
+si se lo declara syncronized entonces necesita haber adquirido el lock antes de llamar al metodo, en caso de que no lo pudiera adquirir se lo agerga a un set de threads
+en espera osea que c/ objeto en java tiene un lock y un set. Cuando se libera el lock se le otorga a alguno de los thread que esta en el set.
+Un reentrant-lock en cambio le da el lock a un thread (que quizas ya lo tenia de antes de ahí el nombre) pero podria ser malo si solo se quiere leer por eso los separa
+con uno de lectura aparte.Semaforos: admite valores negativos,despues medio lo mismo.Condition variables: se asocian con los reentry-locks, la idea es que en vez de 
+chequear c/vez que despiertan al thread si realmente se cumple la condicion para que siga, asociamos el despertar a una condicion que se cumplio.
+Livelock:ocurren cuando un thread repite una tarea que falla constantemente y no logra avanzar. El ej presentado es que dos threads quieran agarrar uno el lock que ya 
+tiene el otro y en  consecuencia terminen ambos soltando el que tienen. una de las formas de evitarlo es haciendo que se repitan en un tiempo randomizado y no al mismo
+tiempo que es lo que lo provoco en primer lugar.
+Condiciones de Coffman memotecnica: Muchos Hombres No Cogen. M(utual exclusion)H(old and wait)N(no preemption)C(iclic wait).
+Copy on Write es sobre la memoria fisica (obvio).
